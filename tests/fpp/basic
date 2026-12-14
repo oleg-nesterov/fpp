@@ -490,7 +490,7 @@ DSP
 struct bounds { float min, max; };
 	struct bounds b__01;
 	struct bounds b__02;
-	int iRec0[2];
+	int iIIR0[2];
 	int fSampleRate;
 	void instanceConstants(int sample_rate)
 	{
@@ -505,15 +505,16 @@ struct bounds { float min, max; };
 		FAUSTFLOAT* output2 = outputs[2];
 		FAUSTFLOAT* output3 = outputs[3];
 		for (int i0 = 0; i0 < count; i0 = i0 + 1) {
-			iRec0[0] = 1 + iRec0[1];
+			int iTemp0 = 1 + iIIR0[1];
+			iIIR0[0] = iTemp0;
 			float aux0__01; float aux1__01;
-			{ bounds_compute(&b__01, iRec0[0]); aux0__01 = b__01.min; aux1__01 = b__01.max; }
+			{ bounds_compute(&b__01, iTemp0); aux0__01 = b__01.min; aux1__01 = b__01.max; }
 			output0[i0] = aux0__01;
 			output1[i0] = aux1__01;
-			struct bounds * iTemp2 = ({ bounds_compute(&b__02, iRec0[0]); &b__02; });
-			output2[i0] = FAUSTFLOAT(({ iTemp2->min; }));
-			output3[i0] = FAUSTFLOAT(({ iTemp2->max; }));
-			iRec0[1] = iRec0[0];
+			struct bounds * iTemp3 = ({ bounds_compute(&b__02, iTemp0); &b__02; });
+			output2[i0] = FAUSTFLOAT(({ iTemp3->min; }));
+			output3[i0] = FAUSTFLOAT(({ iTemp3->max; }));
+			iIIR0[1] = iIIR0[0];
 		}
 	}
 CPP
@@ -1314,16 +1315,15 @@ exec:
 };
 DSP
 	int IOTA0;
-	int iRec0[128];
+	int iIIR0[128];
 	int fSampleRate;
-
 	void instanceConstants(int sample_rate)
 	{
 		fSampleRate = sample_rate;
 		x0=input0[i0];
-		xz=iRec0[(IOTA0 - 1) & 127];
-		zz=iRec0[(IOTA0 - 2) & 127];
-		XZ=iRec0[(IOTA0 - 3) & 127];
+		xz=iIIR0[(IOTA0 - 1) & 127];
+		zz=iIIR0[(IOTA0 - 2) & 127];
+		XZ=iIIR0[(IOTA0 - 3) & 127];
 		xl=10,20,30;
 		XL=10,20,30;
 		ll=10,20,30;
@@ -1342,13 +1342,12 @@ DSP
 		FAUSTFLOAT* input6 = inputs[6];
 		FAUSTFLOAT* output0 = outputs[0];
 		for (int i0 = 0; i0 < count; i0 = i0 + 1) {
-			int iTemp0 = iRec0[(IOTA0 - 1) & 127];
-			iRec0[IOTA0 & 127] = 1 + iTemp0;
+			int iTemp0 = 1 + iIIR0[(IOTA0 - 1) & 127];
+			iIIR0[IOTA0 & 127] = iTemp0;
+			int iTemp1 = iIIR0[(IOTA0 - 1) & 127];
 			output0[i0] = FAUSTFLOAT(({ 0; }));
 			IOTA0 = IOTA0 + 1;
-
 		}
-
 	}
 CPP
 // ======== <push>
@@ -2413,10 +2412,9 @@ O_C
 [__LINE__, <<'DSP', <<'CPP'],
 process = FPP() _int_,_float_ { ; [i,f] } : par(i,2, (+~_));
 DSP
-	int iRec0[2];
-	float fRec1[2];
+	int iIIR0[2];
+	float fIIR1[2];
 	int fSampleRate;
-
 	void instanceConstants(int sample_rate)
 	{
 		fSampleRate = sample_rate;
@@ -2428,12 +2426,14 @@ DSP
 		for (int i0 = 0; i0 < count; i0 = i0 + 1) {
 			int aux0__01; float aux1__01;
 			{ ; aux0__01 = i; aux1__01 = f; }
-			iRec0[0] = aux0__01 + iRec0[1];
-			output0[i0] = FAUSTFLOAT(iRec0[0]);
-			fRec1[0] = aux1__01 + fRec1[1];
-			output1[i0] = FAUSTFLOAT(fRec1[0]);
-			iRec0[1] = iRec0[0];
-			fRec1[1] = fRec1[0];
+			int iTemp1 = aux0__01 + iIIR0[1];
+			iIIR0[0] = iTemp1;
+			output0[i0] = FAUSTFLOAT(iTemp1);
+			float fTemp2 = aux1__01 + fIIR1[1];
+			fIIR1[0] = fTemp2;
+			output1[i0] = FAUSTFLOAT(fTemp2);
+			iIIR0[1] = iIIR0[0];
+			fIIR1[1] = fIIR1[0];
 		}
 	}
 CPP
@@ -3508,8 +3508,8 @@ process = cnt(10), (cnt(20) : nokv0);
 DSP
 #define SHIFT_VEC(v)	\
 	for (unsigned i = sizeof(v)/sizeof(v[0]); --i; v[i]=v[i-1]);
-	int iRec0[3];
-	int iRec1[3];
+	int iIIR0[3];
+	int iIIR1[3];
 	int fSampleRate;
 	void instanceConstants(int sample_rate)
 	{
@@ -3520,19 +3520,21 @@ DSP
 		FAUSTFLOAT* output0 = outputs[0];
 		FAUSTFLOAT* output1 = outputs[1];
 		for (int i0 = 0; i0 < count; i0 = i0 + 1) {
-			int iRec0_0 = 10 + iRec0[0];
-			output0[i0] = FAUSTFLOAT(iRec0[2]);
-			int iRec1_0 = 20 + iRec1[0];
-			output1[i0] = FAUSTFLOAT(iRec1[2]);
-			SHIFT_VEC(iRec0); iRec0[0]=iRec0_0;
-			SHIFT_VEC(iRec1); iRec1[0]=iRec1_0;
+			int iTemp0 = 10 + iIIR0[0];
+			int iIIR0_0 = iTemp0;
+			output0[i0] = FAUSTFLOAT(iIIR0[2]);
+			int iTemp1 = 20 + iIIR1[0];
+			int iIIR1_0 = iTemp1;
+			output1[i0] = FAUSTFLOAT(iIIR1[2]);
+			SHIFT_VEC(iIIR0); iIIR0[0]=iIIR0_0;
+			SHIFT_VEC(iIIR1); iIIR1[0]=iIIR1_0;
 		}
 	}
 CPP
 #define SHIFT_VEC(v)	\
 	for (unsigned i = sizeof(v)/sizeof(v[0]); --i; v[i]=v[i-1]);
-	int iRec0[3];
-	int iRec1[3];
+	int iIIR0[3];
+	int iIIR1[3];
 	int fSampleRate;
 	void instanceConstants(int sample_rate)
 	{
@@ -3543,12 +3545,14 @@ CPP
 		FAUSTFLOAT* output0 = outputs[0];
 		FAUSTFLOAT* output1 = outputs[1];
 		for (int i0 = 0; i0 < count; i0 = i0 + 1) {
-			int iRec0_0 = 10 + dsp->iRec0[0];
-			output0[i0] = (FAUSTFLOAT)(dsp->iRec0[2]);
-			int iRec1_0 = 20 + dsp->iRec1[0];
-			output1[i0] = (FAUSTFLOAT)(dsp->iRec1[2]);
-			SHIFT_VEC(dsp->iRec0); dsp->iRec0[0]=iRec0_0;
-			SHIFT_VEC(dsp->iRec1); dsp->iRec1[0]=iRec1_0;
+			int iTemp0 = 10 + dsp->iIIR0[0];
+			int iIIR0_0 = iTemp0;
+			output0[i0] = (FAUSTFLOAT)(dsp->iIIR0[2]);
+			int iTemp1 = 20 + dsp->iIIR1[0];
+			int iIIR1_0 = iTemp1;
+			output1[i0] = (FAUSTFLOAT)(dsp->iIIR1[2]);
+			SHIFT_VEC(dsp->iIIR0); dsp->iIIR0[0]=iIIR0_0;
+			SHIFT_VEC(dsp->iIIR1); dsp->iIIR1[0]=iIIR1_0;
 		}
 	}
 O_C
