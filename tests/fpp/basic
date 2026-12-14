@@ -1707,18 +1707,19 @@ CPP
 [__LINE__, <<'DSP', <<'CPP'],
 process = $sym / ${{a+b/c}} - ${"str"};
 DSP
-	float fConst0;
+	float fConst1;
 	int fSampleRate;
 	void instanceConstants(int sample_rate)
 	{
 		fSampleRate = sample_rate;
-		fConst0 = float(sym) / float({a+b/c}) - float("str");
+		float fConst0 = float("str");
+		fConst1 = float(sym) / float({a+b/c}) - fConst0;
 	}
 	void compute(int count, FAUSTFLOAT** inputs, FAUSTFLOAT** outputs)
 	{
 		FAUSTFLOAT* output0 = outputs[0];
 		for (int i0 = 0; i0 < count; i0 = i0 + 1) {
-			output0[i0] = FAUSTFLOAT(fConst0);
+			output0[i0] = FAUSTFLOAT(fConst1);
 		}
 	}
 CPP
@@ -2224,18 +2225,20 @@ CPP
 process = -($x) : -($y);
 DSP
 	float fConst0;
+	float fConst1;
 	int fSampleRate;
 	void instanceConstants(int sample_rate)
 	{
 		fSampleRate = sample_rate;
-		fConst0 = float(x) + float(y);
+		fConst0 = float(x);
+		fConst1 = float(y);
 	}
 	void compute(int count, FAUSTFLOAT** inputs, FAUSTFLOAT** outputs)
 	{
 		FAUSTFLOAT* input0 = inputs[0];
 		FAUSTFLOAT* output0 = outputs[0];
 		for (int i0 = 0; i0 < count; i0 = i0 + 1) {
-			output0[i0] = FAUSTFLOAT(float(input0[i0]) - fConst0);
+			output0[i0] = FAUSTFLOAT(float(input0[i0]) - fConst0 - fConst1);
 		}
 	}
 CPP
@@ -3261,33 +3264,31 @@ process = meth(100,10), meth(100,20);
 DSP
 	int fSampleRate;
 	float fConst1;
-	float fConst2;
 	float fConst3;
 	float fConst4;
-
+	float fConst5;
 	METH__01()
 	{
-		return fConst1 + fConst2;
+		return fConst1 + fConst3;
 	}
 	meth__01()
 	{
-		return 100 + fConst3;
+		return 100 + fConst4;
 	}
 	meth__02()
 	{
-		return 100 + fConst4;
+		return 100 + fConst5;
 	}
-
 	void instanceConstants(int sample_rate)
 	{
 		fSampleRate = sample_rate;
-		float fConst0 = std::min<float>(1.92e+05f, std::max<float>(5e+01f, float(fSampleRate)));
+		float fConst0 = faustminkf(1.92e+05f, faustmaxkf(5e+01f, float(fSampleRate)));
 		fConst1 = 1e+02f * fConst0;
-		fConst2 = 1.0f / fConst0;
-		fConst3 = 1e+01f / fConst0;
-		fConst4 = 2e+01f / fConst0;
+		float fConst2 = 1.0f / fConst0;
+		fConst3 = fConst2;
+		fConst4 = 1e+01f * fConst2;
+		fConst5 = 2e+01f * fConst2;
 	}
-
 	void compute(int count, FAUSTFLOAT** inputs, FAUSTFLOAT** outputs)
 	{
 		FAUSTFLOAT* output0 = outputs[0];
