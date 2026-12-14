@@ -793,7 +793,7 @@ sub fix_typeof
 	s{\b __typeof__ \s* ($re::bal_par)}{
 		my ($t, $v, $r) = ($&, re::chop2s($1));
 		if ($r = $types->{$v}) {
-		} elsif ($v =~ /^([if])(?:Const|Temp|Rec)\d+$/o) {
+		} elsif ($v =~ /^([if])(?:Const|Temp)\d+$/o) {
 			$r = $1 eq 'i' ? 'int' : $O_FLOAT;
 		}
 		$r // $t;
@@ -1102,7 +1102,7 @@ sub inputs
 	my %seen;
 	grep defined && !$seen{$_}++, $_[0] =~ /\b(?:
 		(?:$re::C_TYPE) | (?:IOTA0) | (?:[if]Const\d+) |
-		(?: (?:input|[if][VR]ec)\d+\b) |
+		(?: (?:input|[if](?:Vec|Rec|IIR))\d+\b) |
 		((?=\D)\w+ (?! \(\s*[^\)] ))
 	)\b/oxg
 }
@@ -1119,7 +1119,7 @@ sub __zmap($)
 
 sub make_zmap
 {
-	$ZVEC = $re::DSP.'[if][VR]ec\d+\b';
+	$ZVEC = $re::DSP.'[if](?:Vec|Rec|IIR)\d+\b';
 	$TEMP = '\b[if]Temp\d+\b';
 
 	for (split /(?:\h*;)?\n/, $EXEC) {
@@ -1141,7 +1141,7 @@ sub perl::core::__z_map($$)
 
 our $KV0; sub kill_vec0
 {
-	my $re_v = '[if][VR]ec\d+';
+	my $re_v = '[if](?:Vec|Rec|IIR)\d+';
 
 	$ICLR =~ s{
 		^\h* \K \bfor\b .+ \{ \s*
