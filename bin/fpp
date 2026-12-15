@@ -1366,6 +1366,7 @@ sub main
 
 	while (defined($_ = shift)) {
 		if (ord != ord '-')			{ push @inp, $_; next; }
+		elsif ($_ eq '--')			{ push @opt, @_; last; }
 		elsif ($_ eq '-k')			{ $ktf = 1; next; }
 		elsif ($_ eq '-s')			{ $shrt = 1; next; }
 		elsif ($_ eq '-D')			{ push @CPP_OPT, $_, shift // narg; next; }
