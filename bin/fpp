@@ -686,13 +686,13 @@ sub parse_dsp
 
 	my $dsp = ''; while (m{
 		\$		(?{\&parse_lit})	|
-		\v\h*\#		(?{\&parse_ppl})	|
+		^\h*\#		(?{\&parse_ppl})	|
 		(?: \b (?:
 			__FPP	(?{\&parse_dep})	|
 			  FPP	(?{\&parse_fpp})	|
 			  ENV	(?{\&parse_env})
 		) \b )
-	}xo) {
+	}mxo) {
 		substr $_, 0, length($`) + length($&), '';
 		$dsp .= fix_strn $`;
 		$dsp .= $^R->();
