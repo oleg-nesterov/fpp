@@ -654,7 +654,7 @@ sub parse_lit
 
 my $RUN_CPP; sub parse_ppl
 {
-	$RUN_CPP = 1; s/^.*?\v// or die; "\n#$&";
+	$RUN_CPP = 1; $&;
 }
 
 sub parse_dsp

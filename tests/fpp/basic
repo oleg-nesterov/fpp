@@ -3225,7 +3225,8 @@ CPP
 #else
 	#define RET 0
 #endif
-process = RET;
+#define F FPP(x) type { (F($x)) }
+process = F(RET);
 DSP
 	int fSampleRate;
 	void instanceConstants(int sample_rate)
@@ -3236,7 +3237,7 @@ DSP
 	{
 		FAUSTFLOAT* output0 = outputs[0];
 		for (int i0 = 0; i0 < count; i0 = i0 + 1) {
-			output0[i0] = FAUSTFLOAT(123);
+			output0[i0] = F(123);
 		}
 	}
 CPP
