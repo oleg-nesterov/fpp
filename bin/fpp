@@ -1,7 +1,7 @@
 #!/usr/bin/perl -w
 use strict;
 
-my ($VERS, $HAS_ANY) = '1.00';
+my ($VERS, $HAS_ANY, $HAS_NOST) = '1.00';
 
 #------------------------------------------------------------------------------
 package re;
@@ -1312,7 +1312,7 @@ EOU
 
 sub ck_features
 {
-	return unless grep !defined, $HAS_ANY;
+	return unless grep !defined, $HAS_ANY, $HAS_NOST;
 
 	my $s = do {
 		local $^W; open my $fd, '-|', $_[0], -v
@@ -1333,7 +1333,8 @@ sub ck_features
 		0;
 	};
 
-	$HAS_ANY //= $cmp->(2,47,0) >= 0;
+	$HAS_ANY  //= $cmp->(2,47,0) >= 0;
+	$HAS_NOST //= $cmp->(2,96,0) >= 0;
 }
 
 my @CPP_OPT = qw(-w -P -undef -nostdinc);
@@ -1392,7 +1393,8 @@ sub main
 		elsif ($_ eq '-has') {
 			for (split /,/, shift // narg) {
 				my $v = !s/^([-+])// || $1 eq '+';
-				my $r =	$_ eq 'any' ? \$HAS_ANY :
+				my $r =	$_ eq 'any'  ? \$HAS_ANY :
+					$_ eq 'nost' ? \$HAS_NOST :
 					die "ERR!! bad -has option: $_\n";
 				$$r = $v;
 			}
@@ -1486,6 +1488,7 @@ sub main
 		($dsp, $cpp) = map "$TEMP/$temp.$_", qw(dsp cpp);
 		push @TMPF, $dsp, $cpp unless $ktf;
 
+		unshift @opt, -nost if $HAS_NOST;
 		defined and push @opt, '-o', $_ for $notc ? $out : $cpp;
 		push @opt, $dsp;
 
