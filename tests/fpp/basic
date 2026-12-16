@@ -28,7 +28,6 @@ sub wr { open my $f, '>', $_[0] or die; print $f $_[1]; }
 sub do_test
 {
 	my $lnr = shift || return;
-	return if $LINE && $LINE != $lnr;
 	my ($dsp, $cpp, $o_c, $fst) = @_;
 
 	$dsp = $dsp->() if ref $dsp;
@@ -64,6 +63,8 @@ sub do_test
 
 sub test
 {
+	@_ = grep $_->[0] == $LINE, @_ or die "bad line $LINE\n"
+		if $LINE;
 	do_test @$_ for @_;
 }
 
