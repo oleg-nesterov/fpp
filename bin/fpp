@@ -7,7 +7,7 @@ my ($VERS, $HAS_ANY, $HAS_NOST) = '1.00';
 package re;
 our $DSP = '\b';
 
-our $bal_crl = '(?:\{(?:(?>[^\{\}]+)|(?-1))*\})';
+our $bal_crl = '(?:\{(?:[^\{\}]++|(?-1))*\})';
 our $bal_par = $bal_crl =~ tr/{}/()/r;
 our $bal_sqr = $bal_crl =~ tr/{}/[]/r;
 
@@ -21,7 +21,7 @@ sub split_args(_)
 	my ($a, @a) = &chop2;
 	$a =~ /\S/ or return @a;
 	push @a, $& =~ s/^\s+|\s+$//gr while
-		$a =~ /(?:^|(?:\G,)) \K (?: ($re::bal_par) | [^,])*/oxg;
+		$a =~ /(?:^|\G,) \K (?: [^,(]++ | ($re::bal_par))*/oxg;
 	return @a;
 }
 
