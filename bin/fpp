@@ -21,7 +21,8 @@ sub split_args(_)
 	my ($a, @a) = &chop2;
 	$a =~ /\S/ or return @a;
 	push @a, $& =~ s/^\s+|\s+$//gr while
-		$a =~ /(?:^|\G,) \K (?: [^,(]++ | ($re::bal_par))*/oxg;
+		$a =~ /(?:^|\G,) \K (?: [^,()]++ | ($re::bal_par))*/oxgc;
+	pos $a == length $a or die;
 	return @a;
 }
 
