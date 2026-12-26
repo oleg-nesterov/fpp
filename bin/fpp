@@ -1544,4 +1544,4 @@ sub main
 	}
 }
 
-main @ARGV;
+main @ARGV unless caller;
