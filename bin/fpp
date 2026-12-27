@@ -29,6 +29,8 @@ sub split_args(_)
 our $C_TYPE = '(?:int|float|double|quad|fixpoint_t)';
 our $R_TYPE = '[\w\h*]+';
 
+our $ZVEC = '\b[if](?:Vec|Rec|IIR)\d+\b';
+
 #------------------------------------------------------------------------------
 package perl::core;
 
@@ -1096,14 +1098,14 @@ sub read_cpp
 }
 
 # ----------------------------------------------------------------------------
-my ($ZVEC, $TEMP);
+my $TEMP;
 
 sub inputs
 {
 	my %seen;
 	grep defined && !$seen{$_}++, $_[0] =~ /\b(?:
 		(?:$re::C_TYPE) | (?:IOTA0) | (?:[if]Const\d+) |
-		(?: (?:input|[if](?:Vec|Rec|IIR))\d+\b) |
+		(?: (?:input | $re::ZVEC ) |
 		((?=\D)\w+ (?! \(\s*[^\)] ))
 	)\b/oxg
 }
@@ -1111,7 +1113,7 @@ sub inputs
 sub __zmap($)
 {
 	my $v = $_[0]; # 1==(() = ($v =~ /$ZVEC/og))
-	return $v if $v =~ /$ZVEC/og ? $v !~ //g : do {
+	return $v if $v =~ /$re::DSP$re::ZVEC/og ? $v !~ //g : do {
 		my ($c, $t) = 0;
 		$v =~ s{($TEMP)}{defined($t = $ZMAP{$1}) ? (++$c, $t) : $1}oeg;
 		$c == 1;
@@ -1120,7 +1122,6 @@ sub __zmap($)
 
 sub make_zmap
 {
-	$ZVEC = $re::DSP.'[if](?:Vec|Rec|IIR)\d+\b';
 	$TEMP = '\b[if]Temp\d+\b';
 
 	for (split /(?:\h*;)?\n/, $EXEC) {
@@ -1128,7 +1129,7 @@ sub make_zmap
 			or next;
 		if (my ($t) = $l =~ /($TEMP)$/o) {
 			$ZMAP{$t} = __zmap $r || next;
-		} elsif (my ($v, $i) = $l =~ /($ZVEC)\[([^\]]+)\]$/o) {
+		} elsif (my ($v, $i) = $l =~ /($re::DSP$re::ZVEC)\[([^\]]+)\]$/o) {
 			$i eq 0 || $i =~ s/\bIOTA0\b/(IOTA0 - 0)/ or next;
 			$ZMAP{$r} = $v."[$i]";
 		}
@@ -1142,17 +1143,15 @@ sub perl::core::__z_map($$)
 
 our $KV0; sub kill_vec0
 {
-	my $re_v = '[if](?:Vec|Rec|IIR)\d+';
-
 	$ICLR =~ s{
 		^\h* \K \bfor\b .+ \{ \s*
-		($re::DSP$re_v)\[(\w+)\] \h*=\h* \V+
+		($re::DSP$re::ZVEC)\[(\w+)\] \h*=\h* \V+
 		\s* \}
 	}{memset($1, 0, sizeof($1));}xomg;
 
 	$EXEC =~ s{
 		^\h* \K \bfor\b .+ \{ \s*
-		($re::DSP$re_v)\[(\w+)\] \h*=\h* \1\[\2\h*-\h*1\]\;
+		($re::DSP$re::ZVEC)\[(\w+)\] \h*=\h* \1\[\2\h*-\h*1\]\;
 		\s* \}
 	}{SHIFT_VEC($1);}xomg and $FILE .= <<~'EOD';
 		#define SHIFT_VEC(v)	\
@@ -1160,7 +1159,7 @@ our $KV0; sub kill_vec0
 		EOD
 
 	my ($name, %type);
-	$type{$2} = $1 while $DECL =~ /^\h*(.+?)\b($re_v)\[\d+\];$/omg;
+	$type{$2} = $1 while $DECL =~ /^\h*(.+?)($re::ZVEC)\[\d+\];$/omg;
 
 	$name = re::list keys %type or return;
 	do { delete $type{$1} while /\b($name)\[(?!\d+\])/g }
