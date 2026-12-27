@@ -30,6 +30,7 @@ our $C_TYPE = '(?:int|float|double|quad|fixpoint_t)';
 our $R_TYPE = '[\w\h*]+';
 
 our $ZVEC = '\b[if](?:Vec|Rec|IIR|IRM)\d+\b';
+our $TEMP = '\b[if]Temp\d+\b';
 
 #------------------------------------------------------------------------------
 package perl::core;
@@ -1098,8 +1099,6 @@ sub read_cpp
 }
 
 # ----------------------------------------------------------------------------
-my $TEMP;
-
 sub inputs
 {
 	my %seen;
@@ -1115,19 +1114,17 @@ sub __zmap($)
 	my $v = $_[0]; # 1==(() = ($v =~ /$ZVEC/og))
 	return $v if $v =~ /$re::DSP$re::ZVEC/og ? $v !~ //g : do {
 		my ($c, $t) = 0;
-		$v =~ s{($TEMP)}{defined($t = $ZMAP{$1}) ? (++$c, $t) : $1}oeg;
+		$v =~ s{($re::TEMP)}{defined($t = $ZMAP{$1}) ? (++$c, $t) : $1}oeg;
 		$c == 1;
 	};
 }
 
 sub make_zmap
 {
-	$TEMP = '\b[if]Temp\d+\b';
-
 	for (split /(?:\h*;)?\n/, $EXEC) {
 		my ($l, $r) = /(.*\S) \s*=\s* (.*)/x
 			or next;
-		if (my ($t) = $l =~ /($TEMP)$/o) {
+		if (my ($t) = $l =~ /($re::TEMP)$/o) {
 			$ZMAP{$t} = __zmap $r || next;
 		} elsif (my ($v, $i) = $l =~ /($re::DSP$re::ZVEC)\[([^\]]+)\]$/o) {
 			$i eq 0 || $i =~ s/\bIOTA0\b/(IOTA0 - 0)/ or next;
