@@ -1201,6 +1201,25 @@ sub apply_kludges
 	kill_wraps for $INIT, $EXEC;
 }
 
+sub chck_decl
+{
+	while ($DECL =~ /^\h*$re::C_TYPE\s+(\w+)(\[)?/omg) {
+		if ($2) {
+			next if $1 =~ /^$re::ZVEC$/o;
+		} else {
+			next if $1 =~ /^[if](?:Const|Slow)\d+$/o
+			     or $1 =~ /^(?:IOTA0|fSampleRate)$/o;
+		}
+		die "ERR!! bad DECL: $1\n";
+	}
+
+	while ($EXEC =~ /^\h*$re::C_TYPE\s+(\w+)/omg) {
+		next if $1 =~ /^$re::TEMP$/
+		     or $1 =~ /^[if]Slow\d+\b/;
+		die "ERR!! bad decl: $&\n";
+	}
+}
+
 my ($MKF, $MAKE); sub dump_make
 {
 	my $mkf = \*STDERR;
@@ -1231,6 +1250,7 @@ sub do_cpp
 	apply_kludges;
 	goto ret if $o_x == 2;
 
+	chck_decl;
 	make_zmap;
 	$MAKE = expand_all $extra, $funcs;
 	kill_vec0 if $KV0;
