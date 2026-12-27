@@ -3581,6 +3581,58 @@ DSP
 	}
 CPP
 
+[__LINE__, <<'DSP', <<'CPP', <<'O_C'],
+//: -kv0
+import("stdfaust.lib");
+process = si.smoo <: _, FPP(x[1]) { ($x[0]+$x[1]) };
+DSP
+	int fSampleRate;
+	float fConst0;
+	float fIRM0[1];
+	void instanceConstants(int sample_rate)
+	{
+		fSampleRate = sample_rate;
+		fConst0 = 44.1f / faustminkf(192000.0f, faustmaxkf(50.0f, float(fSampleRate)));
+	}
+	void compute(int count, FAUSTFLOAT** inputs, FAUSTFLOAT** outputs)
+	{
+		FAUSTFLOAT* input0 = inputs[0];
+		FAUSTFLOAT* output0 = outputs[0];
+		FAUSTFLOAT* output1 = outputs[1];
+		for (int i0 = 0; i0 < count; i0 = i0 + 1) {
+			float fTemp0 = float(input0[i0]);
+			float fTemp1 = fIRM0[0] + fConst0 * (fTemp0 - fIRM0[0]);
+			float fIRM0_0 = fTemp1;
+			output0[i0] = FAUSTFLOAT(fTemp1);
+			output1[i0] = FAUSTFLOAT(fIRM0_0+fIRM0[0]);
+			fIRM0[0] = fIRM0_0;
+		}
+	}
+CPP
+	int fSampleRate;
+	float fConst0;
+	float fIRM0[1];
+	void instanceConstants(int sample_rate)
+	{
+		dsp->fSampleRate = sample_rate;
+		dsp->fConst0 = 44.1f / faustminkf(192000.0f, faustmaxkf(50.0f, (float)(dsp->fSampleRate)));
+	}
+	void compute(int count, FAUSTFLOAT** inputs, FAUSTFLOAT** outputs)
+	{
+		FAUSTFLOAT* input0 = inputs[0];
+		FAUSTFLOAT* output0 = outputs[0];
+		FAUSTFLOAT* output1 = outputs[1];
+		for (int i0 = 0; i0 < count; i0 = i0 + 1) {
+			float fTemp0 = (float)(input0[i0]);
+			float fTemp1 = dsp->fIRM0[0] + dsp->fConst0 * (fTemp0 - dsp->fIRM0[0]);
+			float fIRM0_0 = fTemp1;
+			output0[i0] = (FAUSTFLOAT)(fTemp1);
+			output1[i0] = (FAUSTFLOAT)(fIRM0_0+dsp->fIRM0[0]);
+			dsp->fIRM0[0] = fIRM0_0;
+		}
+	}
+O_C
+
 [__LINE__, <<'DSP', <<'CPP'],
 import("stdfaust.lib");
 

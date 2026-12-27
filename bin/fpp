@@ -29,7 +29,7 @@ sub split_args(_)
 our $C_TYPE = '(?:int|float|double|quad|fixpoint_t)';
 our $R_TYPE = '[\w\h*]+';
 
-our $ZVEC = '\b[if](?:Vec|Rec|IIR)\d+\b';
+our $ZVEC = '\b[if](?:Vec|Rec|IIR|IRM)\d+\b';
 
 #------------------------------------------------------------------------------
 package perl::core;
