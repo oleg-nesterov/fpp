@@ -3503,7 +3503,7 @@ CPP
 O_C
 
 [__LINE__, <<'DSP', <<'CPP', <<'O_C'],
-__FPP() { PERL: $pp_cpp::KV0 = 1 };
+$!($pp_cpp::KV0 = 1; '')
 cnt(N) = +(N) ~ _ : @(3);
 nokv0 = FPP(x[0]) { ($x[0]) };
 process = cnt(10), (cnt(20) : nokv0);

@@ -650,6 +650,8 @@ sub parse_dep
 
 sub parse_lit
 {
+	return expand_perl 'perl::user', '$'.$&
+		if s/^\!(?:[\w:]*)($re::bal_par)//;
 	my $r = s/^($re::bal_crl)//o ? re::chop2 $1 :
 		s/^(\w+)//o ? $1 : die "bad \$ expr";
 	fix_strn $r;
