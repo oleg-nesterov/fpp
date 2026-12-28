@@ -1142,9 +1142,9 @@ our $KV0; sub kill_vec0
 {
 	$ICLR =~ s{
 		^\h* \K \bfor\b .+ \{ \s*
-		($re::DSP$re::ZVEC)\[(\w+)\] \h*=\h* \V+
+		($re::DSP$re::ZVEC)\[\w+\] \h*=\h* \V+
 		\s* \}
-	}{memset($1, 0, sizeof($1));}xomg;
+	}{memset($1, 0, sizeof($1));}xomg or return;
 
 	$EXEC =~ s{
 		^\h* \K \bfor\b .+ \{ \s*
@@ -1156,7 +1156,7 @@ our $KV0; sub kill_vec0
 		EOD
 
 	my ($name, %type);
-	$type{$2} = $1 while $DECL =~ /^\h*(.+?)($re::ZVEC)\[\d+\];$/omg;
+	$type{$2} = $1 while $DECL =~ /^\h*(.+?)($re::ZVEC)/omg;
 
 	$name = re::list keys %type or return;
 	do { delete $type{$1} while /\b($name)\[(?!\d+\])/g }
