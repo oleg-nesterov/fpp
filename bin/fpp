@@ -149,8 +149,8 @@ my $_INCDIR_ = '/ENOENT';
 sub fix_strn(_)
 {
 	defined (wantarray)
-		? $_[0] =~ s/\STRN!(\d+)\b/$STRN{$1}||die/egr
-		: $_[0] =~ s/\STRN!(\d+)\b/$STRN{$1}||die/eg;
+		? $_[0] =~ s/STRN!(\d+)/$STRN{$1}||die/egr
+		: $_[0] =~ s/STRN!(\d+)/$STRN{$1}||die/eg;
 }
 
 sub do_eval
